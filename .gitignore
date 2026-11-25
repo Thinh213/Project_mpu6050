@@ -1,0 +1,38 @@
+# ModelSim / QuestaSim artifacts
+work*/
+sim/work/
+sim/logs/
+transcript
+modelsim.ini
+*.wlf
+wlft*
+*.log
+*.vcd
+
+# Quartus Prime build outputs & reports
+db/
+incremental_db/
+output_files/
+simulation/
+*.sof
+*.pof
+*.rpt
+*.qws
+*.summary
+*.done
+*.jdi
+*.pin
+*.smsg
+*.tan.*
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
