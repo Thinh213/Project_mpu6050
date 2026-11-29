@@ -38,13 +38,12 @@ reg [15:0] cmd_data;
 
 always @(*) begin
     case (cmd_index)
-    // Cấu hình MAX7219.
-    5'd0:  cmd_data = 16'h0C00; // Tắt hiển thị
-    5'd1:  cmd_data = 16'h0F00; // Tắt chế độ test
-    5'd2:  cmd_data = 16'h0900; // Không giải mã BCD
-    5'd3:  cmd_data = 16'h0A03; // Độ sáng = 3
-    5'd4:  cmd_data = 16'h0B07; // Dùng đủ 8 hàng
-    // Xóa dữ liệu cũ trong 8 hàng.
+    5'd0:  cmd_data = 16'h0C00; 
+    5'd1:  cmd_data = 16'h0F00; 
+    5'd2:  cmd_data = 16'h0900; 
+    5'd3:  cmd_data = 16'h0A03; 
+    5'd4:  cmd_data = 16'h0B07; 
+
     5'd5:  cmd_data = 16'h0100;
     5'd6:  cmd_data = 16'h0200;
     5'd7:  cmd_data = 16'h0300;
@@ -53,10 +52,9 @@ always @(*) begin
     5'd10: cmd_data = 16'h0600;
     5'd11: cmd_data = 16'h0700;
     5'd12: cmd_data = 16'h0800;
-    // Bật hiển thị sau khi đã cấu hình và xóa.
     5'd13: cmd_data = 16'h0C01;
 
-    // Gửi bitmap của 8 hàng.
+
     5'd14: cmd_data = {8'h01, bitmap[63:56]};
     5'd15: cmd_data = {8'h02, frame_snapshot[55:48]};
     5'd16: cmd_data = {8'h03, frame_snapshot[47:40]};

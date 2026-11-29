@@ -49,14 +49,11 @@ module mpu6050_led_display #(
         .pixel_valid(pixel_valid)
     );
 
-    // Ghép 3 bit hàng và 3 bit cột thành chỉ số 0..63.
     wire [5:0] pixel_index = {led_row, led_col};
 
-    // Bit 63 ứng với (hàng 0, cột 0).
-    // Dịch bit 1 tới vị trí cần bật.
+
     wire [63:0] bitmap = pixel_valid ? (64'h8000_0000_0000_0000 >> pixel_index):64'd0;
 
-    // Khối gửi bitmap ra MAX7219.
     max7219_matrix #(
         .STEP_DIV(STEP_DIV)
     ) u_matrix (

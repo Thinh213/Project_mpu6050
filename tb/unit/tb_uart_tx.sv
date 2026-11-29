@@ -34,9 +34,6 @@ module tb_uart_tx ();
         $fatal(1, "[FAIL] t=%0t Timeout at stage: %s", $time, stage);
     end
 
-    // =========================================================================
-    // MONITOR NGẦM: Ép tx_done chỉ được phép lên 1 trong ĐÚNG 1 chu kỳ clock
-    // =========================================================================
     always @(negedge clk) begin
         if (reset_n && tx_done === 1'b1) begin
             tx_done_count = tx_done_count + 1;
@@ -85,13 +82,9 @@ module tb_uart_tx ();
         end
     endtask
 
-    // =========================================================================
-    // TASK KIỂM TRA SỐ LƯỢNG XUNG tx_done SAU MỖI FRAME
-    // =========================================================================
     task automatic wait_and_check_done();
         begin
             wait (tx_busy === 1'b0);
-            // Đợi thêm 2 cạnh xuống clock để bắt trọn xung tx_done kể cả khi RTL phát trễ 1 nhịp so với tx_busy
             repeat (2) @(negedge clk);
             if (tx_done_count !== 1) begin
                 $fatal(1, "[FAIL] t=%0t stage=%s expected exactly 1 tx_done pulse, got %0d",
@@ -104,7 +97,6 @@ module tb_uart_tx ();
     initial begin
         $timeformat(-9, 0, " ns", 0);
 
-        // 1. Kiểm tra trạng thái nghỉ sau Reset
         repeat (5) @(negedge clk);
         reset_n = 1'b1;
         @(negedge clk);
@@ -113,7 +105,6 @@ module tb_uart_tx ();
         end
         $display("[PASS] RESET_IDLE");
 
-        // 2. Truyền đơn lẻ (0xA3)
         stage = "SINGLE_BYTE";
         tx_done_count = 0;
         fork
@@ -123,7 +114,6 @@ module tb_uart_tx ();
         wait_and_check_done();
         $display("[PASS] SINGLE_BYTE (0xA3 + 1-cycle tx_done)");
 
-        // 3. Dữ liệu biên (0x00 và 0xFF)
         stage = "CORNER_BYTE";
         fork
             send_uart_byte(8'h00);
@@ -138,7 +128,6 @@ module tb_uart_tx ();
         wait_and_check_done();
         $display("[PASS] CORNER_BYTE (0x00 & 0xFF + 1-cycle tx_done)");
 
-        // 4. Chống ghi đè khi đang truyền (BUSY_IGNORE)
         stage = "BUSY_IGNORE";
         fork
             send_uart_byte(8'h55);
@@ -152,7 +141,6 @@ module tb_uart_tx ();
         wait_and_check_done();
         $display("[PASS] BUSY_IGNORE (Ignored 0xFF & single tx_done)");
 
-        // 5. Truyền liên tục 5 byte ngẫu nhiên (BACK_TO_BACK)
         stage = "BACK_TO_BACK";
         for (k = 0; k < 5; k = k + 1) begin
             rand_byte = 8'($urandom_range(255, 0));

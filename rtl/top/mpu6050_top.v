@@ -25,12 +25,12 @@ module mpu6050_top #(
     output wire led_sclk,
     output wire pixel_valid
  );
- // dữ liệu gia tốc từ mpu6050
+
 wire [15:0] accel_x;
 wire [15:0] accel_y;
 wire [15:0] accel_z;
 wire        data_valid;
-    // kết nối controller và i2c_master
+
 wire       cmd_start;
 wire       cmd_stop;
 wire       cmd_write;
@@ -42,13 +42,13 @@ wire       i2c_busy;
 wire       i2c_done_tick;
 wire       i2c_ack_error;
 
-// Tín hiệu điều khiển khối UART TX
+
 reg        uart_start;
 reg  [7:0] uart_data;
 wire       uart_busy;
 wire       uart_done_tick;
 
-// khối fsm điều khiển cấp cao
+
 mpu6050_controller #(
     .SAMPLE_TIMER_MAX (SAMPLE_TIMER_MAX)
 ) u_ctrl (
@@ -146,7 +146,6 @@ mpu6050_led_display #(
                 end
 
                 PKT_SEND_BYTE: begin
-                    // Đọc trực tiếp từ bus accel mà không cần reg trung gian
                     case (pkt_idx)
                         3'd0: uart_data <= 8'hAA;
                         3'd1: uart_data <= accel_x[15:8];

@@ -102,7 +102,11 @@ python sim/regress.py --test mpu_controller --force
 | `i2c` | `tb_i2c` | `rtl/i2c/i2c.v`, `tb/unit/tb_i2c.sv` | **PASS** |
 | `uart_tx` | `tb_uart_tx` | `rtl/uart/uart_tx.v`, `tb/unit/tb_uart_tx.sv` | **PASS** |
 | `led_coords` | `mpu6050_coords_tb` | `rtl/led_8x8/mpu6050_to_led_coords.v`, `tb/unit/mpu6050_coords_tb.sv` | **PASS** |
-| `mpu_controller` | `tb_mpu` | `rtl/top/mpu_6050_controller.v`, `tb/unit/tb_mpu_6050_controller.sv` | **SKIP** (Requires Questa for `randomize()`, see `docs/bug_log.md`) |
+| `mpu_controller` | `tb_mpu` | `rtl/top/mpu_6050_controller.v`, `tb/unit/tb_mpu_6050_controller.sv` | **PASS** (Changed to $urandom_range)|
+| `max7219_matrix` | `tb_max7219_matrix` | `rtl/led_8x8/max7219_matrix.v`, `tb/unit/tb_max7219_matrix.sv` | **PASS** |
+| `led_display` | `tb_led_display` | `rtl/led_8x8/mpu6050_led_display.v`, `tb/unit/tb_led_display.sv` | **PASS** |
+| `mpu6050_top` | `tb_mpu6050_top` | `rtl/top/mpu6050_top.v`, `tb/system/tb_mpu6050_top.sv` | **PASS** |
+
 
 ---
 
