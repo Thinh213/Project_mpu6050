@@ -2,7 +2,7 @@
 module tb_mpu6050_top ();
 localparam integer CLK_FREQ         = 50_000_000;
 localparam integer BAUD_RATE        = 2_500_000;
-localparam integer UART_BIT_CLKS    = CLK_FREQ / BAUD_RATE; // 20 chu kỳ clk / bit
+localparam integer UART_BIT_CLKS    = CLK_FREQ / BAUD_RATE; 
 localparam integer SAMPLE_TIMER_MAX = 10_000;
 localparam integer LED_STEP_DIV     = 2;
 localparam integer TIMEOUT_NS       = 30_000_000; 
@@ -21,14 +21,13 @@ wire led_cs;
 wire led_sclk;
 wire pixel_valid;
 
-// Tín hiệu điều khiển nội bộ Testbench
-string     stage         = "SYS_RESET_IDLE";
-reg        sda_drive_low = 1'b0;
-reg        inject_nack   = 1'b0;
+string stage = "SYS_RESET_IDLE";
+reg sda_drive_low = 1'b0;
+reg inject_nack = 1'b0;
 reg  [7:0] slave_accel_bytes [0:5];
 
-    // Trạng thái của SPI Monitor chạy nền
-reg        spi_init_done       = 1'b0;
+  
+reg spi_init_done  = 1'b0;
 reg [63:0] active_led_frame    = 64'd0;
 reg [63:0] committed_led_frame = 64'd0;
 integer    spi_frame_count     = 0;
@@ -63,11 +62,7 @@ initial begin
     #TIMEOUT_NS;
     $fatal(1, "[FAIL] t=%0t Timeout at stage: %s", $time, stage);
 end
-
-///khối bfm chạy nền
-// =========================================================================
-    // BFM 1 (CHẠY NỀN - ĐÃ FIX RACE CẠNH CLOCK + HỖ TRỢ WHO_AM_I + IN LOG)
-    // =========================================================================
+    
     initial begin : i2c_slave_bfm
         reg       got_start;
         reg       is_repeated_start;
@@ -86,7 +81,6 @@ end
         wait (reset_n === 1'b1);
 
         forever begin
-            // Chờ START (thêm #1 để chắc chắn SCL đã ổn định ở mức 1)
             got_start = 1'b0;
             while (!got_start) begin
                 @(negedge sda);
@@ -100,15 +94,12 @@ end
                 sda_drive_low     = 1'b0;
 
                 fork
-                    // Nhánh A: Nhận địa chỉ + thực hiện Write hoặc Read
                     begin : xfer_thread
                         addr_byte = 8'h00;
                         for (b = 7; b >= 0; b = b - 1) begin
                             @(posedge scl);
                             addr_byte[b] = (sda === 1'b0) ? 1'b0 : 1'b1;
                         end
-
-                        // Pha ACK thứ 9 cho byte địa chỉ
                         @(negedge scl);
                         sda_drive_low = ~inject_nack;
                         @(posedge scl);
@@ -122,7 +113,6 @@ end
 
                         if (!inject_nack) begin
                             if (addr_byte[0] == 1'b0) begin
-                                // Master WRITE: byte đầu tiên là địa chỉ thanh ghi
                                 first_wr_byte = 1'b1;
                                 forever begin
                                     rx_byte = 8'h00;
@@ -147,7 +137,6 @@ end
                                     end
                                 end
                             end else begin
-                                // Master READ: trả 0x68 nếu đọc WHO_AM_I (0x75), ngược lại trả 6 byte accel
                                 read_idx = 0;
                                 forever begin
                                     if (reg_ptr == 8'h75) begin
@@ -161,7 +150,6 @@ end
                                         @(posedge scl);
                                         @(negedge scl);
                                     end
-                                    // Nhả SDA để Master gửi ACK (0) hoặc NACK (1)
                                     sda_drive_low = 1'b0;
                                     @(posedge scl);
                                     master_ack = (sda === 1'b0);
@@ -181,8 +169,7 @@ end
                             forever @(posedge clk);
                         end
                     end
-
-                    // Nhánh B: Bắt STOP (có #1 lọc nhiễu chuyển cạnh cùng clk)
+                    
                     begin : stop_watch
                         forever begin
                             @(posedge sda);
@@ -195,7 +182,6 @@ end
                         end
                     end
 
-                    // Nhánh C: Bắt Repeated START (có #1 lọc nhiễu chuyển cạnh cùng clk)
                     begin : rstart_watch
                         forever begin
                             @(negedge sda);
