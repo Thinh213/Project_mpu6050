@@ -1,17 +1,29 @@
 module mpu6050_top #(
-    parameter SAMPLE_TIMER_MAX = 500_000
-	 )(
-    input wire clk,     //clk của altera max ii
+    parameter integer SAMPLE_TIMER_MAX = 500_000,
+    parameter integer BAUD_RATE = 115_200,
+    parameter integer CLK_FREQ = 50_000_000,
+    parameter integer LED_STEP_DIV = 50,
+    parameter integer X_STEP_LSB = 4096,
+    parameter integer Y_STEP_LSB = 4096,
+    parameter integer CENTER_ROW = 4,
+    parameter integer CENTER_COL = 4,
+    parameter integer INVERT_X = 0,
+    parameter integer INVERT_Y = 1 
+)(
+    input wire clk,     
     input wire reset_n,
 
-    // 2 chân vật lý giao tiếp i2c
     output wire scl,
     inout wire sda,
-	 output wire uart_tx_pin,
-    // tín hiệu đèn led báo trạng thái trên kit
+	output wire uart_tx_pin,
+   
     output wire led_init_done,
-    output wire led_error
-    // Dữ liệu gia tốc đưa tới các khối xử lý tiếp theo
+    output wire led_error,
+
+    output wire led_din,
+    output wire led_cs,
+    output wire led_sclk,
+    output wire pixel_valid
  );
  // dữ liệu gia tốc từ mpu6050
 wire [15:0] accel_x;
@@ -31,10 +43,10 @@ wire       i2c_done_tick;
 wire       i2c_ack_error;
 
 // Tín hiệu điều khiển khối UART TX
-    reg        uart_start;
-    reg  [7:0] uart_data;
-    wire       uart_busy;
-    wire       uart_done_tick;
+reg        uart_start;
+reg  [7:0] uart_data;
+wire       uart_busy;
+wire       uart_done_tick;
 
 // khối fsm điều khiển cấp cao
 mpu6050_controller #(
@@ -59,7 +71,7 @@ mpu6050_controller #(
     .accel_z       (accel_z),
     .data_valid    (data_valid)
     );
-mpu6050_rtl_controller u_i2c (
+i2c u_i2c (
     .clk       (clk),
     .reset_n   (reset_n),
     .cmd_start (cmd_start),
@@ -76,21 +88,39 @@ mpu6050_rtl_controller u_i2c (
     .sda       (sda)
 );
 uart_tx #(
-        .CLK_FREQ  (50_000_000),
-        .BAUD_RATE (115_200)
+        .CLK_FREQ  (CLK_FREQ),
+        .BAUD_RATE (BAUD_RATE)
     ) u_uart (
         .clk      (clk),
         .reset_n  (reset_n),
         .tx_data  (uart_data),
         .tx_start (uart_start),
-        .tx_out   (uart_tx_pin),     // Đổi từ .tx_pin thành .tx_out
+        .tx_out   (uart_tx_pin),     
         .tx_busy  (uart_busy),
-        .tx_done  (uart_done_tick)   // Đổi từ .tx_done_tick thành .tx_done
+        .tx_done  (uart_done_tick)   
     );
+mpu6050_led_display #(
+    .STEP_DIV(LED_STEP_DIV),
+    .X_STEP_LSB(X_STEP_LSB),
+    .Y_STEP_LSB(Y_STEP_LSB),
+    .CENTER_ROW(CENTER_ROW),
+    .CENTER_COL(CENTER_COL),
+    .INVERT_X(INVERT_X),
+    .INVERT_Y(INVERT_Y)
+) led_display (
+    .clk(clk),
+    .reset_n(reset_n),
+    .data_valid(data_valid),
+    .accel_x(accel_x),
+    .accel_y(accel_y),
+    .led_din(led_din),
+    .led_cs(led_cs),
+    .led_sclk(led_sclk),
+    .led_row(),
+    .led_col(),
+    .pixel_valid(pixel_valid)
+);
 
-// ========================================================
-    // FSM ĐÓNG GÓI UART TỐI ƯU (KHÔNG DÙNG THANH GHI ĐỆM TRÙNG LẶP)
-    // ========================================================
     localparam PKT_IDLE      = 2'd0;
     localparam PKT_SEND_BYTE = 2'd1;
     localparam PKT_WAIT_DONE = 2'd2;
@@ -146,6 +176,4 @@ uart_tx #(
             endcase
         end
     end
-
-
 endmodule

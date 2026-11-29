@@ -75,14 +75,14 @@ always @(posedge clk or negedge reset_n) begin
         cs             <= 1'b1;
         sclk           <= 1'b0;
         step           <= 6'd0;
-        cmd_idx        <= 5'd0;
+        cmd_index        <= 5'd0;
         shift_reg      <= 16'd0;
         frame_snapshot <= 56'd0;
     end else if (tick) begin
         case (step)
         6'd0: begin
             shift_reg <= cmd_data;
-            if (cmd_idx == FIRST_FRAME_CMD) begin
+            if (cmd_index == FIRST_FRAME_CMD) begin
                 frame_snapshot <= bitmap[55:0];
             end
             cs <= 1'b1;
@@ -96,11 +96,11 @@ always @(posedge clk or negedge reset_n) begin
         end
         6'd34: begin
             cs <= 1'b1;
-            cmd_index <= (cmd_index < LAST_FRAME_CMD) ? cmd_idx + 1: FIRST_FRAME_CMD;
+            cmd_index <= (cmd_index < LAST_FRAME_CMD) ? cmd_index + 1: FIRST_FRAME_CMD;
             step <= 6'd0;
         end
         default: begin
-            if (step >= 6'd1 && <= 6'd32) begin
+            if (step >= 6'd1 && step <= 6'd32) begin
                 if (step[0]) begin
                     cs <= 1'b0;
                     sclk <= 1'b0;

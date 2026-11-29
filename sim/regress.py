@@ -48,36 +48,38 @@ TESTS = {
         ],
         # tb_mpu_6050_controller.sv uses SystemVerilog class randomize() (Questasim license required).
         # ModelSim - Intel FPGA Edition disables randomize() (vlog-2186). Tracked in docs/bug_log.md (BUG-002).
-        "disabled": True,
+        "disabled": False,
         "reason": "Requires QuestaSim for class randomize() (see docs/bug_log.md BUG-002; use --force to run)",
     },
-    # Future / In-development tests (uncomment once testbenches are authored):
-    # "max7219_matrix": {
-    #     "top": "tb_max7219_matrix",
-    #     "files": [
-    #         "rtl/led_8x8/max7219_matrix.v",
-    #         "tb/unit/tb_max7219_matrix.sv",
-    #     ],
-    # },
-    # "mpu6050_led_display": {
-    #     "top": "tb_mpu6050_led_display",
-    #     "files": [
-    #         "rtl/led_8x8/max7219_matrix.v",
-    #         "rtl/led_8x8/mpu6050_to_led_coords.v",
-    #         "rtl/led_8x8/mpu6050_led_display.v",
-    #         "tb/unit/tb_mpu6050_led_display.sv",
-    #     ],
-    # },
-    # "system_top": {
-    #     "top": "tb_system_top",
-    #     "files": [
-    #         "rtl/i2c/i2c.v",
-    #         "rtl/uart/uart_tx.v",
-    #         "rtl/top/mpu_6050_controller.v",
-    #         "rtl/top/mpu6050_top.v",
-    #         "tb/system/tb_system_top.sv",
-    #     ],
-    # },
+    "max7219_matrix": {
+        "top": "tb_max7219_matrix",
+         "files": [
+             "rtl/led_8x8/max7219_matrix.v",
+             "tb/unit/tb_max7219_matrix.sv",
+         ],
+     },
+     "mpu6050_led_display": {
+        "top": "tb_led_display",
+        "files": [
+             "rtl/led_8x8/max7219_matrix.v",
+             "rtl/led_8x8/mpu6050_to_led_coords.v",
+             "rtl/led_8x8/mpu6050_led_display.v",
+             "tb/unit/tb_led_display.sv",
+         ],
+     },
+    "mpu6050_top": {
+        "top": "tb_mpu6050_top",
+        "files": [
+            "rtl/i2c/i2c.v",
+            "rtl/uart/uart_tx.v",
+            "rtl/top/mpu_6050_controller.v",
+            "rtl/top/mpu6050_top.v",
+            "rtl/led_8x8/mpu6050_led_display.v",
+            "rtl/led_8x8/max7219_matrix.v",
+            "rtl/led_8x8/mpu6050_to_led_coords.v",
+            "tb/system/tb_mpu6050_top.sv",
+        ],
+     },
 }
 
 
