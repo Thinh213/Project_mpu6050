@@ -4,17 +4,15 @@ module uart_tx #(
 )(
     input  wire       clk,
     input  wire       reset_n,
-    input  wire [7:0] tx_data,   // Byte dữ liệu cần phát
-    input  wire       tx_start,  // Xung kích hoạt phát (1 chu kỳ clock)
-    output reg        tx_out,    // Chân TX nối sang vi điều khiển (ESP)
-    output reg        tx_busy,   // Báo bận khi đang truyền
-    output reg        tx_done    // Xung báo đã truyền xong 1 byte
+    input  wire [7:0] tx_data,   
+    input  wire       tx_start,  
+    output reg        tx_out,    
+    output reg        tx_busy,   
+    output reg        tx_done    
 );
 
-    // Số chu kỳ clock cho 1 bit: 50MHz / 115200 ≈ 434
     localparam CLKS_PER_BIT = CLK_FREQ / BAUD_RATE;
 
-    // Các trạng thái FSM
     localparam S_IDLE  = 2'd0;
     localparam S_START = 2'd1;
     localparam S_DATA  = 2'd2;
@@ -31,11 +29,11 @@ module uart_tx #(
             clk_cnt   <= 9'd0;
             bit_index <= 3'd0;
             tx_shift  <= 8'd0;
-            tx_out    <= 1'b1;     // Khi rảnh chân TX luôn ở mức 1
+            tx_out    <= 1'b1;     
             tx_busy   <= 1'b0;
             tx_done   <= 1'b0;
         end else begin
-            tx_done <= 1'b0; // Mặc định hạ xung done về 0 sau 1 chu kỳ
+            tx_done <= 1'b0; 
 
             case (state)
                 S_IDLE: begin
@@ -52,7 +50,7 @@ module uart_tx #(
                 end
 
                 S_START: begin
-                    tx_out <= 1'b0; // Phát Start bit (mức 0)
+                    tx_out <= 1'b0; 
                     if (clk_cnt == CLKS_PER_BIT - 1) begin
                         clk_cnt <= 9'd0;
                         state   <= S_DATA;   
@@ -62,10 +60,10 @@ module uart_tx #(
                 end
 
                 S_DATA: begin
-                    tx_out <= tx_shift[0]; // Phát LSB trước
+                    tx_out <= tx_shift[0]; 
                     if (clk_cnt == CLKS_PER_BIT - 1) begin
                         clk_cnt  <= 9'd0;
-                        tx_shift <= {1'b0, tx_shift[7:1]}; // Dịch phải
+                        tx_shift <= {1'b0, tx_shift[7:1]}; 
                         if (bit_index == 3'd7) begin
                             state <= S_STOP;
                         end else begin
@@ -77,11 +75,11 @@ module uart_tx #(
                 end
 
                 S_STOP: begin
-                    tx_out <= 1'b1; // Phát Stop bit (mức 1)
+                    tx_out <= 1'b1; 
                     if (clk_cnt == CLKS_PER_BIT - 1) begin
                         clk_cnt <= 9'd0;
                         tx_busy <= 1'b0;
-                        tx_done <= 1'b1; // Kéo lên 1 nhịp báo hoàn tất
+                        tx_done <= 1'b1; 
                         state   <= S_IDLE;
                     end else begin
                         clk_cnt <= clk_cnt + 1'b1;
