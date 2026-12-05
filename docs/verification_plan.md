@@ -22,10 +22,10 @@ This verification plan tracks coverage of functional features across individual 
 | **UNIT-COORD-02**| `rtl/led_8x8/mpu6050_to_led_coords.v` | Tilt coordinate mapping | Tilt delta translated to row/col offset with clipping | PASS |
 | **UNIT-COORD-03**| `rtl/led_8x8/mpu6050_to_led_coords.v` | Extreme value boundary clipping | Values out of [0, 7] clipped to min (0) and max (7) | PASS |
 | **UNIT-CTRL-01** | `rtl/top/mpu_6050_controller.v` | MPU6050 power wakeup initialization | Wakes up MPU6050 by writing 0x00 to reg 0x6B | PASS |
-| **UNIT-CTRL-02** | `rtl/top/mpu_6050_controller.v` | Periodic 6-byte burst acceleration read | Burst read from 0x3B..0x40 into X, Y, Z registers | BLOCKED (BUG-002) |
-| **UNIT-CTRL-03** | `rtl/top/mpu_6050_controller.v` | I2C ACK error / bus disconnect trap | Enters ERROR state and asserts `error_flag` | PENDING |
-| **UNIT-MAX-01**  | `rtl/led_8x8/max7219_matrix.v` | MAX7219 SPI initialization stream | Configures decode, intensity, scan limit, shutdown | PLANNED |
-| **UNIT-MAX-02**  | `rtl/led_8x8/max7219_matrix.v` | 8x8 bitmap SPI frame refresh | Refreshes 8 row registers via SPI DIN/CS/SCLK | PLANNED |
-| **UNIT-DISP-01** | `rtl/led_8x8/mpu6050_led_display.v` | End-to-end Coord-to-Matrix integration | Valid coordinate shifts single dot across 8x8 grid | PLANNED |
-| **SYS-TOP-01**   | `rtl/top/mpu6050_top.v` | Full system I2C to UART packet bridge | Emits 8-byte frame: `[0xAA, X_H, X_L, Y_H, Y_L, Z_H, Z_L, 0x55]` | PLANNED |
-| **SYS-TOP-02**   | `rtl/top/mpu6050_top.v` | I2C error indicator on board LED | `led_error` asserts on missing I2C slave ACK | PLANNED |
+| **UNIT-CTRL-02** | `rtl/top/mpu_6050_controller.v` | Periodic 6-byte burst acceleration read | Burst read from 0x3B..0x40 into X, Y, Z registers | PASS |
+| **UNIT-CTRL-03** | `rtl/top/mpu_6050_controller.v` | I2C ACK error / bus disconnect trap | Enters ERROR state and asserts `error_flag` | PASS |
+| **UNIT-MAX-01**  | `rtl/led_8x8/max7219_matrix.v` | MAX7219 SPI initialization stream | Configures decode, intensity, scan limit, shutdown | PASS |
+| **UNIT-MAX-02**  | `rtl/led_8x8/max7219_matrix.v` | 8x8 bitmap SPI frame refresh | Refreshes 8 row registers via SPI DIN/CS/SCLK | PASS |
+| **UNIT-DISP-01** | `rtl/led_8x8/mpu6050_led_display.v` | End-to-end Coord-to-Matrix integration | Valid coordinate shifts single dot across 8x8 grid | PASS |
+| **SYS-TOP-01**   | `rtl/top/mpu6050_top.v` | Full system I2C to UART packet bridge | Emits 8-byte frame: `[0xAA, X_H, X_L, Y_H, Y_L, Z_H, Z_L, 0x55]` | PASS |
+| **SYS-TOP-02**   | `rtl/top/mpu6050_top.v` | I2C error indicator on board LED | `led_error` asserts on missing I2C slave ACK | PASS |
