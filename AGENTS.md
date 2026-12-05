@@ -10,7 +10,7 @@ This repository (`Project_mpu6050`) enforces strict separation of concerns betwe
    - The user writes and maintains all RTL modules and verification testbenches.
    - Agents are restricted to managing project infrastructure, automation scripts (`sim/regress.py`), Quartus scripts (`fpga/`), and documentation (`docs/`, `README.md`).
 2. **DO NOT fix RTL or Testbench bugs automatically.**
-   - If an RTL bug, interface mismatch, or testbench limitation is identified, record it in [`docs/bug_log.md`](file:///c:/Users/DELL/Desktop/Project_mpu6050/docs/bug_log.md) as a candidate entry for user review.
+   - If an RTL bug, interface mismatch, or testbench limitation is identified, record it in [`docs/bug_log.md`](docs/bug_log.md) as a candidate entry for user review.
 
 ---
 
