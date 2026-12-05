@@ -112,7 +112,7 @@ python sim/regress.py --test mpu_controller --force
 
 ## 5. Engineering Standards & Contribution Rules
 
-Please refer to [`AGENTS.md`](file:///c:/Users/DELL/Desktop/Project_mpu6050/AGENTS.md) for strict guardrails:
+Please refer to [`AGENTS.md`](AGENTS.md) for strict guardrails:
 1. **Never edit or generate files inside `rtl/` or `tb/` directly.** The designer implements all RTL logic and testbenches.
-2. **All identified RTL defects must be logged in [`docs/bug_log.md`](file:///c:/Users/DELL/Desktop/Project_mpu6050/docs/bug_log.md)** rather than patched automatically.
+2. **All identified RTL defects must be logged in [`docs/bug_log.md`](docs/bug_log.md)** rather than patched automatically.
 3. **Always simulate via `python sim/regress.py`.**
